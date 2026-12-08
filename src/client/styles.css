@@ -91,11 +91,12 @@
 
 @utility press {
   transition:
-    transform 100ms ease-out,
+    /* Strong ease-out: most of the press lands in the first ~50ms, the release settles softly. */
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
     background-color 150ms,
     opacity 150ms;
   &:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(var(--press-scale, 0.97));
   }
 }
 

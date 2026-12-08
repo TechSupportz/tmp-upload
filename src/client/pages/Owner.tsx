@@ -1,5 +1,5 @@
 import { QrCode, Trash2 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/client/components/Button";
 import { Composer } from "@/client/components/Composer";
@@ -9,8 +9,9 @@ import { Qr } from "@/client/components/Qr";
 import { Segmented } from "@/client/components/Segmented";
 import { Switch } from "@/client/components/Switch";
 import { api, ApiError, dropLink, unwrap } from "@/client/lib/api";
+import { FADE_OUT, SPRING } from "@/client/lib/motion";
 import { useNow } from "@/client/lib/router";
-import { formatBytes, isUrl, minutesLeft, timeLeft } from "@/client/lib/utils";
+import { formatBytes, isUrl, minutesLeft, prefersReducedMotion, timeLeft } from "@/client/lib/utils";
 import type { DropView, ExpiryPreset } from "@/shared/drop";
 
 type Pending =
@@ -22,8 +23,6 @@ const EXPIRY_OPTIONS: { value: ExpiryPreset; label: string }[] = [
   { value: "24h", label: "24 h" },
   { value: "1w", label: "1 week" },
 ];
-
-const SPRING = { type: "spring", bounce: 0, duration: 0.42 } as const;
 
 export function Owner() {
   const [drops, setDrops] = useState<DropView[] | null>(null);
@@ -51,10 +50,10 @@ export function Owner() {
   }, [anyOpen, load]);
 
   return (
-    <>
+    <LayoutGroup>
       <AnimatePresence mode="wait" initial={false}>
         {result ? (
-          <motion.div key="result" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING}>
+          <motion.div key="result" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={FADE_OUT} transition={SPRING}>
             <Result
               drop={drops?.find((d) => d.id === result.id) ?? result}
               error={resultError}
@@ -65,7 +64,7 @@ export function Owner() {
             />
           </motion.div>
         ) : (
-          <motion.div key="compose" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={SPRING}>
+          <motion.div key="compose" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={FADE_OUT} transition={SPRING}>
             <NewDrop
               onCreated={(d, error) => {
                 setResult(d);
@@ -81,14 +80,14 @@ export function Owner() {
         onShow={(d) => {
           setResult(d);
           setResultError("");
-          scrollTo({ top: 0, behavior: "smooth" });
+          scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
         }}
         onDeleted={(id) => {
           setDrops((d) => d?.filter((x) => x.id !== id) ?? null);
           if (result?.id === id) setResult(null);
         }}
       />
-    </>
+    </LayoutGroup>
   );
 }
 
@@ -235,13 +234,14 @@ function ActiveDrops({
   }
 
   return (
-    <section className="mt-14">
+    // Glides when the panel above swaps height (composer ↔ result) instead of jumping.
+    <motion.section layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={SPRING} className="mt-14">
       <h2 className="mb-2 text-[13px] font-medium text-muted-foreground">Active drops</h2>
       <ul>
         <AnimatePresence initial={false}>
           {drops.map((d) => {
             const first = d.items[0];
-            const name = first ? (first.kind === "file" ? first.filename : first.content) : "Empty";
+            const name = first ? (first.kind === "file" ? first.filename : first.content?.trim().replace(/^https?:\/\//, "")) : "Empty";
             const open = d.openUntil !== null && d.openUntil > now;
             return (
               <Row
@@ -249,7 +249,9 @@ function ActiveDrops({
                 lead={<KindIcon mime={first?.mimeType} text={first?.kind === "text" ? first.content : undefined} />}
                 title={
                   <a href={`/d/${d.code}`} className="flex min-w-0 gap-1 hover:underline">
-                    <span className="truncate">{name}</span>
+                    <span className="truncate" title={name ?? undefined}>
+                      {name}
+                    </span>
                     {d.items.length > 1 && <span className="shrink-0 text-muted-foreground">+{d.items.length - 1} more</span>}
                   </a>
                 }
@@ -277,6 +279,6 @@ function ActiveDrops({
         </AnimatePresence>
       </ul>
       {error && <p className="mt-3 text-[13px] text-destructive">{error}</p>}
-    </section>
+    </motion.section>
   );
 }

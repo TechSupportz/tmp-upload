@@ -88,7 +88,7 @@ export function Composer({
         type="button"
         onClick={() => picker.current?.click()}
         className={cn(
-          "press w-full rounded-lg border-[1.5px] border-dashed px-6 py-7 text-center text-sm text-muted-foreground transition-colors",
+          "press w-full rounded-lg border-[1.5px] border-dashed px-6 py-7 text-center text-sm text-muted-foreground [--press-scale:0.99]",
           over ? "border-foreground bg-accent text-foreground" : "hover:border-faint",
         )}
       >

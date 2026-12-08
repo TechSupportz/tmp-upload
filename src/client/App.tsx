@@ -2,6 +2,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { lazy, Suspense } from "react";
 import { normalizeCode } from "@/shared/drop";
 import { usePath } from "./lib/router";
+import { cn } from "./lib/utils";
 import { DropPage } from "./pages/DropPage";
 import { Home } from "./pages/Home";
 
@@ -26,8 +27,9 @@ export function App() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.main
             key={drop ? "drop" : isOwner ? "app" : "home"}
-            // Desktop: content sits in the middle of the screen; taller pages just scroll.
-            className="lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pb-16"
+            // Desktop: code entry and drops sit in the middle of the screen. The owner page is
+            // top-anchored: its list loads in and grows, which would re-centre (and jump) the composer.
+            className={cn("lg:flex lg:flex-1 lg:flex-col lg:pb-16", isOwner ? "lg:pt-6" : "lg:justify-center")}
             // Leaving: the code lifts away (after the sweep); arriving pages rise in on their own.
             exit={{ opacity: 0, y: -10, transition: { duration: 0.18, ease: "easeIn" } }}
           >

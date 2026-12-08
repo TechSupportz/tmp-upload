@@ -6,6 +6,7 @@ import { Composer } from "@/client/components/Composer";
 import { ItemRow, KindIcon, RemoveButton, Row } from "@/client/components/ItemRow";
 import { api, ApiError, unwrap } from "@/client/lib/api";
 import { fetchDrop } from "@/client/lib/drops";
+import { rise } from "@/client/lib/motion";
 import { navigate, useNow } from "@/client/lib/router";
 import { formatBytes, minutesLeft, timeLeft } from "@/client/lib/utils";
 import { normalizeCode, type DropView, type ItemView } from "@/shared/drop";
@@ -42,9 +43,7 @@ function Header({ drop, children }: { drop: DropView; children?: React.ReactNode
   const now = useNow();
   return (
     <motion.header
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", bounce: 0, duration: 0.42 }}
+      {...rise()}
       className="mt-7 mb-4 flex items-baseline justify-between gap-4"
     >
       <h1 className="font-mono text-[29px] leading-none font-medium tracking-[0.02em] lg:text-[36px]">{drop.code}</h1>
@@ -68,14 +67,13 @@ function SealedDrop({ drop }: { drop: DropView }) {
   return (
     <>
       <Header drop={drop} />
-      <motion.ul
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: "spring", bounce: 0, duration: 0.42, delay: 0.06 }}
-      >
-        {drop.items.map((it) => (
-          <ItemRow key={it.id} code={drop.code} item={it} />
-        ))}
+      {/* The list rises as one; its rows don't run their own entrance on top. */}
+      <motion.ul {...rise(0.06)}>
+        <AnimatePresence initial={false}>
+          {drop.items.map((it) => (
+            <ItemRow key={it.id} code={drop.code} item={it} />
+          ))}
+        </AnimatePresence>
       </motion.ul>
       {drop.items.length === 0 && <p className="text-[14px] text-muted-foreground">This drop is empty.</p>}
       <BackLink />
@@ -157,31 +155,33 @@ function OpenDrop({ drop, setDrop }: { drop: DropView; setDrop: React.Dispatch<R
   return (
     <>
       <Header drop={drop} />
-      <Composer onFiles={onFiles} onText={onText} />
-      <ul className="mt-3">
-        <AnimatePresence initial={false}>
-          {drop.items.map((it) => (
-            <ItemRow key={it.id} code={code} item={it} onRemove={() => remove(it.id)} />
-          ))}
-          {uploading.map((u) => (
-            <Row
-              key={u.key}
-              landing
-              lead={<KindIcon mime={u.file.type} />}
-              title={u.file.name}
-              sub={u.error ? <span className="text-destructive">{u.error}</span> : formatBytes(u.file.size)}
-              progress={u.error ? undefined : u.progress}
-              actions={u.error && <RemoveButton onClick={() => setUploading((x) => x.filter((y) => y.key !== u.key))} />}
-            />
-          ))}
-        </AnimatePresence>
-      </ul>
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <p className="text-[13px] text-destructive">{error}</p>
-        <Button onClick={finish} disabled={busy || sealing || drop.items.length === 0}>
-          Done
-        </Button>
-      </div>
+      <motion.div {...rise(0.06)}>
+        <Composer onFiles={onFiles} onText={onText} />
+        <ul className="mt-3">
+          <AnimatePresence initial={false}>
+            {drop.items.map((it) => (
+              <ItemRow key={it.id} code={code} item={it} onRemove={() => remove(it.id)} />
+            ))}
+            {uploading.map((u) => (
+              <Row
+                key={u.key}
+                landing
+                lead={<KindIcon mime={u.file.type} />}
+                title={u.file.name}
+                sub={u.error ? <span className="text-destructive">{u.error}</span> : formatBytes(u.file.size)}
+                progress={u.error ? undefined : u.progress}
+                actions={u.error && <RemoveButton onClick={() => setUploading((x) => x.filter((y) => y.key !== u.key))} />}
+              />
+            ))}
+          </AnimatePresence>
+        </ul>
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <p className="text-[13px] text-destructive">{error}</p>
+          <Button onClick={finish} disabled={busy || sealing || drop.items.length === 0}>
+            Done
+          </Button>
+        </div>
+      </motion.div>
     </>
   );
 }

@@ -26,7 +26,7 @@ Expressed as shadcn CSS variables.
 | `--accent` (hover) | `#EAEAE8` | `#1C1D21` | Row hover, filled code box |
 | `--secondary` (well) | `#E9E9E7` | `#1F2024` | Empty code box, icon wells, segmented control track |
 
-- Desktop (`lg`) is not a stretched phone layout: page content is vertically centred, the column widens to 720px, and code boxes, the drop header code and row text all step up in size.
+- Desktop (`lg`) is not a stretched phone layout: code entry and drop pages are vertically centred (the owner page is top-anchored, since its list loads in and grows), the column widens to 720px, and code boxes, the drop header code and row text all step up in size.
 - Radius: 12px for code boxes and the drop zone, 10px for rows and buttons, 7–9px for segmented controls.
 - One colour, red (`--destructive`: `#B9434F` light / `#E8787F` dark, a soft rose), used only for errors: a rejected code, failed uploads, failed deletes and other error messages. Delete buttons themselves stay monochrome.
 - Dark mode is "Graphite": near-black with a faint top highlight (`--edge`) on raised surfaces.
@@ -58,23 +58,27 @@ Expressed as shadcn CSS variables.
 
 ## Motion
 
-Library: Motion (`motion/react`). Defaults follow `apple-design`.
+Library: Motion (`motion/react`). Defaults follow `apple-design`. Tokens live in `src/client/lib/motion.ts`.
 
 | Interaction | Spec |
 |---|---|
-| Default UI spring | `{ type: "spring", bounce: 0, duration: 0.35 }` |
-| Code ring moving | Shared `layoutId` element, default spring, interruptible |
+| Default UI spring (`SPRING`) | `{ type: "spring", bounce: 0, duration: 0.35 }` |
+| Code ring moving | One ring element, `x` on the default spring, interruptible |
 | Character entering a box | y 8→0, opacity 0→1, default spring |
 | Wrong-code shake | x keyframes −8, 6, −4, 2, 0 over 0.4s |
 | Sweep | Box fill to ink, 45ms stagger, then the code leaves (opacity and y −10, 0.18s ease-in) |
-| Drop arriving | Header then rows, y 10→0 with fade, 60ms apart |
-| File landing in composer | `{ type: "spring", bounce: 0.15, duration: 0.4 }` |
+| Drop arriving (`rise`) | Header, then the body (open drop: composer and list; sealed: the list as one), y 10→0 with fade, default spring, 60ms apart |
+| Back to code entry | The code entry rises in the same way (not on first load) |
+| File landing in composer (`LANDING`) | `{ type: "spring", bounce: 0.15, duration: 0.4 }`, on the entrance only; its removal and layout shifts use the default spring |
 | Row removed | Height and opacity collapse, siblings close the gap via layout |
-| Press | `scale(0.97)` on pointer-down, 100ms |
-| Copy → check | Icon cross-scale 0.6→1, plus a 10ms `navigator.vibrate` where supported |
+| Upload progress | 2px bar, `scaleX` from the left, 200ms linear |
+| Owner panel swap (composer ↔ result) | Old panel fades out in 0.15s ease-in (`FADE_OUT`), new one rises y 8→0; "Active drops" below glides to its new position (`layout="position"` in a `LayoutGroup`) |
+| Press | `scale(0.97)` on pointer-down, 160ms `cubic-bezier(0.23, 1, 0.32, 1)` (strong ease-out); `0.99` on the full-width drop zone |
+| Copy → check | Icon cross-scale 0.6→1 on a quicker 0.25s spring, plus a 10ms `navigator.vibrate` where supported |
+| Switch | Knob `x` 0→12px, default spring; track colour 200ms |
 | Segmented control | Shared indicator `layoutId`, default spring |
 
 - Animate only `transform` and `opacity`, except the one-off height collapse.
 - Mobile sheets (expiry, QR) use shadcn Drawer (Vaul).
-- `prefers-reduced-motion`: all of the above become ≤150ms opacity fades; there is no shake and no sweep stagger.
+- `prefers-reduced-motion`: all of the above become ≤150ms opacity fades; there is no shake, no sweep stagger and no smooth scroll.
 - `prefers-contrast: more`: stronger borders on rows and boxes.
