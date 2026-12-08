@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:Allo;src:url(https://cdn.jsdelivr.net/npm/allo-font@1.2.4/fonts/webfonts/AlloVariableFriendly.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -8,8 +8,8 @@
 .proto{--bg:#F3F3F2;--fg:#171717;--mut:#7A7A78;--faint:#B4B4B2;--line:#E1E1DF;--hov:#EAEAE8;--well:#E9E9E7;
  background:var(--bg);color:var(--fg);border-radius:16px;font-family:Allo,system-ui,sans-serif;font-feature-settings:"ss02","tnum";
  font-optical-sizing:auto;min-height:560px;padding:20px 22px 28px;position:relative;overflow:hidden;transition:background-color .3s,color .3s}
-.proto.dark{--bg:#131313;--fg:#ECECEA;--mut:#828280;--faint:#4A4A48;--line:#262625;--hov:#1C1C1B;--well:#1E1E1D}
-.mono{font-family:"Geist Mono",ui-monospace,monospace}
+.proto.dark{--bg:#111319;--fg:#E9EBF0;--mut:#7e828e;--faint:#464A56;--line:#23262e;--hov:#1A1C23;--well:#1C1F26}
+.mono{font-family:"Martian Mono",ui-monospace,monospace}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .press{transition:transform .1s ease-out,background-color .15s,opacity .15s}
 .press:active{transform:scale(.97)}
@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 /* home */
 .home{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:440px}
 .slots{display:flex;gap:8px;cursor:text;position:relative}
-.slot{width:54px;height:66px;display:grid;place-items:center;font:500 32px/1 "Geist Mono",monospace;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .2s,background-color .2s}
+.slot{width:54px;height:66px;display:grid;place-items:center;font:500 32px/1 "Martian Mono",monospace;border-radius:12px;background:var(--well);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .2s,background-color .2s}
 .slot.f{background:var(--hov);box-shadow:inset 0 0 0 1px var(--line)}
 .slot{position:relative}
 .slot.cur{background:var(--well)}
@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 
 /* drop */
 .dhead{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 18px}
-.dhead .code{font:500 32px/1 "Geist Mono",monospace;letter-spacing:.04em;display:inline-block;transform-origin:left top}
+.dhead .code{font:500 32px/1 "Martian Mono",monospace;letter-spacing:.04em;display:inline-block;transform-origin:left top}
 .left{font-size:13px;color:var(--mut)}
 .rows{list-style:none}
 .row{display:flex;align-items:center;gap:12px;padding:11px 10px;margin:0 -10px;border-radius:10px;transition:background-color .15s}
@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .row .n{flex:1;min-width:0;font-size:14.5px}
 .row .n small{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
 .row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thumb{width:38px;height:38px;border-radius:8px;background:linear-gradient(160deg,#9a9a98,#4a4a48);flex:none}
+.thumb{width:38px;height:38px;border-radius:8px;background:linear-gradient(160deg,#9a9a98,#464a56);flex:none}
 .kind{width:38px;height:38px;border-radius:8px;background:var(--well);display:grid;place-items:center;color:var(--mut);flex:none}
 .act{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut);position:relative}
 .act:hover{color:var(--fg);background:var(--well)}
@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .3s var(--ease)}
 .sw.on{background:var(--fg)}.sw.on:after{transform:translateX(12px)}
 .result{text-align:center;padding-top:36px}
-.result .code{font:500 52px/1 "Geist Mono",monospace;letter-spacing:.05em}
+.result .code{font:500 52px/1 "Martian Mono",monospace;letter-spacing:.05em}
 .result .sub{color:var(--mut);font-size:13.5px;margin:12px 0 22px}
 .qr{width:132px;height:132px;margin:0 auto 22px;display:grid;grid-template-columns:repeat(21,1fr);gap:0;padding:8px;border-radius:10px;background:var(--well)}
 .qr i{background:var(--fg);border-radius:1px}

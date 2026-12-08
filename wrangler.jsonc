@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tmp-upload",
+  "account_id": "8ef5f0769d30e76799982b88b435da03",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tmp.tnitish.com", "custom_domain": true }],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tmp-upload",
+      "database_id": "11b267b1-f227-42d8-b3fa-5cea399b8004",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "tmp-upload" }],
+  "ratelimits": [
+    { "name": "PUBLIC_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "triggers": { "crons": ["0 3 * * SUN"] },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "tnitish.cloudflareaccess.com",
+    "ACCESS_AUD": "67939ff7a9e35696ee80e59ec16378e5716f9b78efa4613863a6c85656241dc2"
+  },
+  "observability": { "enabled": true }
+}

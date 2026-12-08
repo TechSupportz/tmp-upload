@@ -5,7 +5,7 @@ Monochrome, minimal, light and dark. The premium feel comes from a few precise m
 ## Rules
 
 - Every animation, border and colour change must communicate a state change. If it only "looks nice", cut it.
-- No accent colour. State is shown by contrast: in-flight or active things are full ink, resting things are muted.
+- No accent colour (the one exception is red for errors). State is shown by contrast: in-flight or active things are full ink, resting things are muted.
 - Monospace only for **Retrieval codes**. No mono eyebrows, labels or metadata.
 - Literal copy. No taglines, no headings that repeat the control, no badges for normal states.
 - No cards inside cards. Rows separated by spacing and hairlines.
@@ -18,30 +18,32 @@ Expressed as shadcn CSS variables.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--background` | `#F3F3F2` | `#131313` | Page |
-| `--foreground` | `#171717` | `#ECECEA` | Ink, primary button fill, progress, active ring |
-| `--muted-foreground` | `#7A7A78` | `#828280` | Secondary text, idle icons |
-| `--faint` | `#B4B4B2` | `#4A4A48` | Tertiary hints |
-| `--border` | `#E1E1DF` | `#262625` | Hairlines |
-| `--accent` (hover) | `#EAEAE8` | `#1C1C1B` | Row hover, filled code box |
-| `--secondary` (well) | `#E9E9E7` | `#1E1E1D` | Empty code box, icon wells, segmented control track |
+| `--background` | `#F3F3F2` | `#141518` | Page |
+| `--foreground` | `#171717` | `#EDEEF1` | Ink, primary button fill, progress, active ring |
+| `--muted-foreground` | `#7A7A78` | `#8E9199` | Secondary text, idle icons |
+| `--faint` | `#B4B4B2` | `#4D4F56` | Tertiary hints |
+| `--border` | `#E1E1DF` | `#26272B` | Hairlines |
+| `--accent` (hover) | `#EAEAE8` | `#1C1D21` | Row hover, filled code box |
+| `--secondary` (well) | `#E9E9E7` | `#1F2024` | Empty code box, icon wells, segmented control track |
 
+- Desktop (`lg`) is not a stretched phone layout: page content is vertically centred, the column widens to 720px, and code boxes, the drop header code and row text all step up in size.
 - Radius: 12px for code boxes and the drop zone, 10px for rows and buttons, 7–9px for segmented controls.
-- Destructive actions are also monochrome; the label and confirmation carry the meaning.
+- One colour, red (`--destructive`: `#B9434F` light / `#E8787F` dark, a soft rose), used only for errors: a rejected code, failed uploads, failed deletes and other error messages. Delete buttons themselves stay monochrome.
+- Dark mode is "Graphite": near-black with a faint top highlight (`--edge`) on raised surfaces.
 
 ## Type
 
 - **Allo** (variable, Friendly cut) for all text, with `font-feature-settings: "ss02", "tnum"` and `font-optical-sizing: auto`. Headings use `letter-spacing: -0.015em`.
-- **Geist Mono** only for Retrieval codes: 32px in the code boxes and drop header, 52px on the upload result.
+- **Martian Mono** only for Retrieval codes, chosen as a deliberate contrast to Allo. It sets wide, so sizes step down: 29px in the code boxes and drop header (35–36px on desktop), 46px on the upload result (58px on desktop).
 - Countdowns use tabular figures so they don't jitter.
 
 ## Screens
 
-**`/`, code entry.** Nothing but six boxes, centred. No heading or tagline.
+**`/`, code entry.** One muted line, "Enter a code", above six centred boxes. No tagline.
 - Empty box: well fill. Filled box: accent fill plus a hairline border. Active position: one 3.5px ink ring that glides between boxes as you type or backspace. No caret.
 - Input is uppercased, and `I`/`L` become `1`, `O` becomes `0`. Invalid characters are dropped.
 - The 6th character submits automatically.
-- Wrong code: the boxes shake, "No drop with that code" appears, and the code stays so one character can be fixed. Filling 6 again resubmits.
+- Wrong code: the boxes shake, the ring fades, the code and message turn red, and the code stays so one character can be fixed. The next keystroke clears the red and brings the ring back; filling 6 again resubmits.
 - Right code (**Sweep**): the ring fades, the boxes fill with ink left to right (45ms stagger), then the code lifts out and the drop rises in.
 
 **`/d/:code`, drop.** Header: the code in mono 32px, with time left in muted text. Hairline rows: thumbnail or kind icon, name, size. The action icon is download, or copy for text and links (copy morphs to a check for 1.2s).
