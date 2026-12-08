@@ -1,9 +1,9 @@
 import { motion, useAnimate } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CODE_LENGTH, normalizeCode } from "@/shared/drop";
+import { SPRING } from "@/client/lib/motion";
 import { cn, prefersReducedMotion } from "@/client/lib/utils";
 
-const SPRING = { type: "spring", bounce: 0, duration: 0.35 } as const;
 const SWEEP_STAGGER = 0.045;
 
 type Result = { ok: true } | { ok: false; message: string };
@@ -88,7 +88,7 @@ export function CodeInput({
                 state === "rejected" && "text-destructive shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--destructive)_45%,transparent)]",
                 swept && "bg-foreground text-background shadow-none",
               )}
-              style={swept ? { transitionDelay: `${i * SWEEP_STAGGER}s` } : undefined}
+              style={swept && !prefersReducedMotion() ? { transitionDelay: `${i * SWEEP_STAGGER}s` } : undefined}
             >
               {ch && (
                 <motion.span
@@ -108,8 +108,10 @@ export function CodeInput({
           <motion.div
             aria-hidden
             className="pointer-events-none absolute top-0 left-0 rounded-lg shadow-[inset_0_0_0_3.5px_var(--foreground)] lg:rounded-xl lg:shadow-[inset_0_0_0_4px_var(--foreground)]"
+            // All boxes are the same size, so only x moves; width/height just follow resizes.
+            style={{ width: ring.w, height: ring.h }}
             initial={false}
-            animate={{ x: ring.x, width: ring.w, height: ring.h, opacity: state === "success" || state === "rejected" ? 0 : 1 }}
+            animate={{ x: ring.x, opacity: state === "success" || state === "rejected" ? 0 : 1 }}
             transition={SPRING}
           />
         )}

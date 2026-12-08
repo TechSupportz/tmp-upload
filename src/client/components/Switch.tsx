@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { SPRING } from "@/client/lib/motion";
 import { cn } from "@/client/lib/utils";
 
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -12,11 +13,11 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
     >
       <span
         className={cn(
-          "flex h-[18px] w-[30px] items-center rounded-full p-0.5 transition-colors duration-200",
-          checked ? "justify-end bg-foreground" : "justify-start bg-border",
+          "flex h-[18px] w-[30px] items-center rounded-full p-[2px] transition-colors duration-200",
+          checked ? "bg-foreground" : "bg-border",
         )}
       >
-        <motion.span layout transition={{ type: "spring", bounce: 0, duration: 0.3 }} className="size-3.5 rounded-full bg-background" />
+        <motion.span initial={false} animate={{ x: checked ? 12 : 0 }} transition={SPRING} className="size-[14px] rounded-full bg-background" />
       </span>
       {label}
     </button>

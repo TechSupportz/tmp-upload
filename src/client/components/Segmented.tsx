@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useId } from "react";
+import { SPRING } from "@/client/lib/motion";
 import { cn } from "@/client/lib/utils";
 
 export function Segmented<T extends string>({
@@ -34,7 +35,7 @@ export function Segmented<T extends string>({
               <motion.span
                 layoutId={id}
                 className="absolute inset-0 rounded-[7px] bg-background shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:shadow-[0_0_0_1px_var(--border)]"
-                transition={{ type: "spring", bounce: 0, duration: 0.35 }}
+                transition={SPRING}
               />
             )}
             <span className="relative">{o.label}</span>

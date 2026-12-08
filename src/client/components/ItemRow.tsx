@@ -2,11 +2,10 @@ import { Download, File, FileAudio, FileText, FileVideo, Image, Link2, X } from 
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { downloadUrl } from "@/client/lib/api";
+import { LANDING, SPRING } from "@/client/lib/motion";
 import { cn, formatBytes, isUrl } from "@/client/lib/utils";
 import { isInlineSafe, type ItemView } from "@/shared/drop";
 import { CopyButton } from "./CopyButton";
-
-const ROW_SPRING = { type: "spring", bounce: 0, duration: 0.35 } as const;
 
 export function KindIcon({ mime, text }: { mime?: string | null; text?: string | null }) {
   const Icon =
@@ -50,14 +49,17 @@ export function Row({
     <motion.li
       layout="position"
       initial={landing ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      // The bounce is for landing only; the collapse and layout shifts use the default spring.
+      animate={{ opacity: 1, y: 0, scale: 1, transition: landing ? LANDING : SPRING }}
       exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
-      transition={landing ? { type: "spring", bounce: 0.15, duration: 0.4 } : ROW_SPRING}
+      transition={SPRING}
       className="group relative -mx-2.5 flex items-center gap-3 overflow-hidden rounded-md px-2.5 py-[11px] transition-colors hover:bg-accent [&+&]:shadow-[inset_0_1px_0_var(--border)] [&:hover+&]:shadow-none hover:shadow-none"
     >
       {lead}
       <div className="min-w-0 flex-1 text-[14.5px] lg:text-[15.5px]">
-        <div className={typeof title === "string" ? "truncate" : "min-w-0"}>{title}</div>
+        <div className={typeof title === "string" ? "truncate" : "min-w-0"} title={typeof title === "string" ? title : undefined}>
+          {title}
+        </div>
         {sub && <div className="mt-px text-[12.5px] text-muted-foreground lg:text-[13.5px]">{sub}</div>}
       </div>
       <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
@@ -67,7 +69,7 @@ export function Row({
           animate={{ opacity: progress >= 1 ? 0 : 1 }}
           transition={{ delay: progress >= 1 ? 0.2 : 0 }}
         >
-          <div className="h-full bg-foreground transition-[width] duration-200 ease-linear" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full origin-left bg-foreground transition-transform duration-200 ease-linear" style={{ transform: `scaleX(${progress})` }} />
         </motion.div>
       )}
     </motion.li>
@@ -115,7 +117,7 @@ export function ItemRow({ code, item, onRemove }: { code: string; item: ItemView
       }
       title={
         inline ? (
-          <a href={downloadUrl(code, item.id, true)} target="_blank" rel="noopener noreferrer" className="block truncate hover:underline">
+          <a href={downloadUrl(code, item.id, true)} target="_blank" rel="noopener noreferrer" title={name} className="block truncate hover:underline">
             {name}
           </a>
         ) : (
@@ -162,11 +164,11 @@ function TextRow({ item, onRemove }: { item: ItemView; onRemove?: () => void }) 
       lead={<KindIcon text={text} />}
       title={
         link ? (
-          <a href={text.trim()} target="_blank" rel="noopener noreferrer nofollow" className="block truncate hover:underline">
+          <a href={text.trim()} target="_blank" rel="noopener noreferrer nofollow" title={text.trim()} className="block truncate hover:underline">
             {text.trim().replace(/^https?:\/\//, "")}
           </a>
         ) : (
-          <div ref={body} className={cn("break-words whitespace-pre-wrap", !open && "line-clamp-3")}>
+          <div ref={body} className={cn("break-words whitespace-pre-wrap", open ? "max-h-[60vh] overflow-y-auto" : "line-clamp-3")}>
             {text}
           </div>
         )
