@@ -5,12 +5,16 @@ import { SPRING } from "@/client/lib/motion";
 import { cn, prefersReducedMotion } from "@/client/lib/utils";
 
 const SWEEP_STAGGER = 0.045;
+/** Checking: boxes breathe left to right. Waits a beat so a fast answer goes straight to sweep/shake. */
+const CHECK_DELAY = 0.15;
+const CHECK_STAGGER = 0.09;
 
 type Result = { ok: true } | { ok: false; message: string };
 
 /**
  * Six boxes and one ring that glides to the next empty box.
  * Submits itself on the 6th character. Wrong code: shake, keep the code so one char can be fixed.
+ * While checking: the ring fades and the boxes breathe in a wave (opacity only).
  * Right code: boxes fill with ink left to right (sweep), then `onDone` fires.
  */
 export function CodeInput({
@@ -71,13 +75,21 @@ export function CodeInput({
 
   return (
     <div className="flex flex-col items-center">
-      <div ref={scope} className="relative flex cursor-text gap-2 lg:gap-2.5">
+      <div ref={scope} aria-busy={state === "checking"} className="relative flex cursor-text gap-2 lg:gap-2.5">
         {Array.from({ length: CODE_LENGTH }, (_, i) => {
           const ch = value[i];
           const swept = state === "success";
+          const checking = state === "checking";
           return (
-            <div
+            <motion.div
               key={i}
+              // From wherever the wave is, settle back to full when the answer arrives.
+              animate={{ opacity: checking ? [1, 0.4, 1] : 1 }}
+              transition={
+                checking
+                  ? { duration: 1.1, ease: "easeInOut", repeat: Infinity, delay: CHECK_DELAY + i * CHECK_STAGGER }
+                  : { duration: 0.2 }
+              }
               ref={(el) => {
                 boxes.current[i] = el;
               }}
@@ -100,7 +112,7 @@ export function CodeInput({
                   {ch}
                 </motion.span>
               )}
-            </div>
+            </motion.div>
           );
         })}
         {ring.w > 0 && (
@@ -111,7 +123,7 @@ export function CodeInput({
             // All boxes are the same size, so only x moves; width/height just follow resizes.
             style={{ width: ring.w, height: ring.h }}
             initial={false}
-            animate={{ x: ring.x, opacity: state === "success" || state === "rejected" ? 0 : 1 }}
+            animate={{ x: ring.x, opacity: state === "idle" ? 1 : 0 }}
             transition={SPRING}
           />
         )}
@@ -140,7 +152,7 @@ export function CodeInput({
         />
       </div>
       <p role="status" aria-live="polite" className="mt-5 h-5 text-[13.5px] text-destructive lg:text-[15px]">
-        {message}
+        {state === "checking" ? <span className="sr-only">Checking</span> : message}
       </p>
     </div>
   );
