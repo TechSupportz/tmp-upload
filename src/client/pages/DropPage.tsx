@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button } from "@/client/components/Button";
 import { Composer } from "@/client/components/Composer";
-import { ItemRow, KindIcon, RemoveButton, Row } from "@/client/components/ItemRow";
+import { ItemRow, KindIcon, RemoveButton, Row, SkeletonRows } from "@/client/components/ItemRow";
 import { api, ApiError, unwrap } from "@/client/lib/api";
 import { fetchDrop } from "@/client/lib/drops";
 import { rise } from "@/client/lib/motion";
@@ -32,7 +32,7 @@ export function DropPage({ rawCode }: { rawCode: string }) {
       </div>
     );
   }
-  if (!drop) return null;
+  if (!drop) return <DropSkeleton code={code} />;
   // The window closes on the clock too, not only when someone presses Done.
   return isOpenAt(drop, now) ? <OpenDrop drop={drop} setDrop={setDrop} /> : <SealedDrop drop={drop} />;
 }
@@ -51,6 +51,18 @@ function Header({ drop, children }: { drop: DropView; children?: React.ReactNode
         {children ?? (isOpenAt(drop, now) ? `Open for uploads · ${minutesLeft(drop.openUntil!, now)}` : timeLeft(drop.expiresAt, now))}
       </span>
     </motion.header>
+  );
+}
+
+/** A direct link is still fetching (the code screen prefetches, so this rarely shows). */
+function DropSkeleton({ code }: { code: string }) {
+  return (
+    <>
+      <header className="mt-7 mb-4 flex items-baseline justify-between gap-4">
+        <h1 className="font-mono text-[29px] leading-none font-medium tracking-[0.02em] lg:text-[36px]">{code}</h1>
+      </header>
+      <SkeletonRows count={2} />
+    </>
   );
 }
 

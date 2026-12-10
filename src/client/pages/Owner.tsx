@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/client/components/Button";
 import { Composer } from "@/client/components/Composer";
 import { CopyButton } from "@/client/components/CopyButton";
-import { IconButton, KindIcon, RemoveButton, Row } from "@/client/components/ItemRow";
+import { IconButton, KindIcon, RemoveButton, Row, SkeletonRows } from "@/client/components/ItemRow";
 import { Qr } from "@/client/components/Qr";
 import { Segmented } from "@/client/components/Segmented";
 import { Switch } from "@/client/components/Switch";
@@ -75,18 +75,23 @@ export function Owner() {
           </motion.div>
         )}
       </AnimatePresence>
-      <ActiveDrops
-        drops={drops}
-        onShow={(d) => {
-          setResult(d);
-          setResultError("");
-          scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-        }}
-        onDeleted={(id) => {
-          setDrops((d) => d?.filter((x) => x.id !== id) ?? null);
-          if (result?.id === id) setResult(null);
-        }}
-      />
+      <AnimatePresence initial={false}>
+        {(drops === null || drops.length > 0) && (
+          <ActiveDrops
+            key="active"
+            drops={drops}
+            onShow={(d) => {
+              setResult(d);
+              setResultError("");
+              scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+            }}
+            onDeleted={(id) => {
+              setDrops((d) => d?.filter((x) => x.id !== id) ?? null);
+              if (result?.id === id) setResult(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </LayoutGroup>
   );
 }
@@ -220,7 +225,6 @@ function ActiveDrops({
 }) {
   const now = useNow();
   const [error, setError] = useState("");
-  if (!drops?.length) return null;
 
   // Deleting revokes access, so only drop the row once the server confirms it.
   async function remove(id: string) {
@@ -235,11 +239,13 @@ function ActiveDrops({
 
   return (
     // Glides when the panel above swaps height (composer ↔ result) instead of jumping.
-    <motion.section layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={SPRING} className="mt-14">
+    // Mounts with the skeleton while the list loads; leaves (fades) if it turns out empty.
+    <motion.section layout="position" exit={FADE_OUT} className="mt-14">
       <h2 className="mb-2 text-[13px] font-medium text-muted-foreground">Active drops</h2>
+      {drops === null && <SkeletonRows />}
       <ul>
         <AnimatePresence initial={false}>
-          {drops.map((d) => {
+          {drops?.map((d) => {
             const first = d.items[0];
             const name = first ? (first.kind === "file" ? first.filename : first.content?.trim().replace(/^https?:\/\//, "")) : "Empty";
             const open = d.openUntil !== null && d.openUntil > now;

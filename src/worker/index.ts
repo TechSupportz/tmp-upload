@@ -161,6 +161,9 @@ const adminApi = new Hono<App>()
 const app = new Hono<App>()
   .basePath("/api")
   .use(async (c, next) => {
+    // Local only (.dev.vars): slow JSON reads so loading states can be seen. Never set in production.
+    const delay = Number((c.env as { DEV_DELAY_MS?: string }).DEV_DELAY_MS);
+    if (delay > 0 && c.req.method === "GET" && !c.req.path.includes("/items/")) await new Promise((r) => setTimeout(r, delay));
     c.set("store", new Store(c.env.DB, c.env.BUCKET));
     return next();
   })

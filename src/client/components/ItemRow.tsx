@@ -193,3 +193,32 @@ function TextRow({ item, onRemove }: { item: ItemView; onRemove?: () => void }) 
     />
   );
 }
+
+/**
+ * Placeholder rows shaped like `Row`, shown while a list loads. Fades in after a short delay so
+ * fast loads never flash it; the bars breathe (opacity only) to say the list is still coming.
+ */
+export function SkeletonRows({ count = 3 }: { count?: number }) {
+  return (
+    <motion.ul
+      aria-busy="true"
+      aria-label="Loading"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ ...SPRING, delay: 0.2 }}
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <li
+          key={i}
+          className="-mx-2.5 flex items-center gap-3 px-2.5 py-[11px] [&+&]:shadow-[inset_0_1px_0_var(--border)]"
+        >
+          <div className="skeleton size-[38px] shrink-0 rounded-md" style={{ animationDelay: `${i * 120}ms` }} />
+          <div className="flex-1 py-[3px]">
+            <div className="skeleton h-3 rounded-full" style={{ width: `${[58, 42, 50][i % 3]}%`, animationDelay: `${i * 120}ms` }} />
+            <div className="skeleton mt-2 h-2.5 w-24 rounded-full" style={{ animationDelay: `${i * 120}ms` }} />
+          </div>
+        </li>
+      ))}
+    </motion.ul>
+  );
+}
