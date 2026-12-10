@@ -43,6 +43,7 @@ Expressed as shadcn CSS variables.
 - Empty box: well fill. Filled box: accent fill plus a hairline border. Active position: one 3.5px ink ring that glides between boxes as you type or backspace. No caret.
 - Input is uppercased, and `I`/`L` become `1`, `O` becomes `0`. Invalid characters are dropped.
 - The 6th character submits automatically.
+- Checking: the ring fades and, after 150ms, the boxes breathe in a left-to-right wave until the answer arrives.
 - Wrong code: the boxes shake, the ring fades, the code and message turn red, and the code stays so one character can be fixed. The next keystroke clears the red and brings the ring back; filling 6 again resubmits.
 - Right code (**Sweep**): the ring fades, the boxes fill with ink left to right (45ms stagger), then the code lifts out and the drop rises in.
 
@@ -65,6 +66,7 @@ Library: Motion (`motion/react`). Defaults follow `apple-design`. Tokens live in
 | Default UI spring (`SPRING`) | `{ type: "spring", bounce: 0, duration: 0.35 }` |
 | Code ring moving | One ring element, `x` on the default spring, interruptible |
 | Character entering a box | y 8→0, opacity 0→1, default spring |
+| Checking wave | Box opacity 1→0.4→1, 1.1s ease-in-out, repeating, 150ms delay then 90ms stagger; settles to 1 over 0.2s |
 | Wrong-code shake | x keyframes −8, 6, −4, 2, 0 over 0.4s |
 | Sweep | Box fill to ink, 45ms stagger, then the code leaves (opacity and y −10, 0.18s ease-in) |
 | Drop arriving (`rise`) | Header, then the body (open drop: composer and list; sealed: the list as one), y 10→0 with fade, default spring, 60ms apart |
