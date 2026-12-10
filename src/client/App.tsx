@@ -23,6 +23,14 @@ export function App() {
           <a href={isOwner ? "/app" : "/"} className="text-sm font-semibold tracking-[-0.01em] lg:text-[15px]">
             /tmp
           </a>
+          <a
+            href="https://tnitish.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[13px] text-muted-foreground transition-colors hover:text-foreground lg:text-[14px]"
+          >
+            built by nitish<span className="text-brand">.</span>
+          </a>
         </nav>
         <AnimatePresence mode="wait" initial={false}>
           <motion.main

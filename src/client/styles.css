@@ -12,8 +12,10 @@
   --border: #e1e1df;
   --accent: #eaeae8;
   --secondary: #e9e9e7;
-  /* The one colour: only for a rejected code. */
+  /* The one UI colour: only for errors. */
   --destructive: #b9434f;
+  /* tnitish.com's accent (Tailwind blue-400): only the full stop in "built by nitish." */
+  --brand: oklch(70.7% 0.165 254.624);
   /* Faint top highlight on raised surfaces in dark mode; nothing in light. */
   --edge: 0 0 #0000;
   --radius: 10px;
@@ -47,6 +49,7 @@
   --color-accent: var(--accent);
   --color-secondary: var(--secondary);
   --color-destructive: var(--destructive);
+  --color-brand: var(--brand);
   --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Martian Mono Variable", ui-monospace, monospace;
   --radius-sm: 7px;
@@ -106,5 +109,19 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.12s !important;
+  }
+}
+
+/* Loading placeholder: a slow breathe on the secondary fill. Reduced motion holds it still. */
+@utility skeleton {
+  background: var(--secondary);
+  animation: skeleton-breathe 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.45;
   }
 }
