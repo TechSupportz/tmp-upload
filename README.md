@@ -12,16 +12,12 @@ A personal tool for moving files, text, and links between devices at [tmp.tnitis
 
 <table>
   <tr>
-    <td width="25%" align="center"><img alt="Code entry" src="docs/media/code.png" width="220"></td>
-    <td width="25%" align="center"><img alt="Opened drop contents" src="docs/media/drop.png" width="220"></td>
-    <td width="25%" align="center"><img alt="Owner composer" src="docs/media/owner.png" width="220"></td>
-    <td width="25%" align="center"><img alt="Upload result with QR code" src="docs/media/result.png" width="220"></td>
+    <td width="50%" align="center"><img alt="Add files and a note, choose an expiry, upload, and copy the drop link" src="docs/media/owner.gif" width="320"></td>
+    <td width="50%" align="center"><img alt="Enter the six-character code, copy the note, and download the PDF" src="docs/media/code.gif" width="320"></td>
   </tr>
   <tr>
-    <td width="25%" align="center">Enter a code</td>
-    <td width="25%" align="center">Drop</td>
-    <td width="25%" align="center">Compose</td>
-    <td width="25%" align="center">Share</td>
+    <td align="center">Send</td>
+    <td align="center">Retrieve</td>
   </tr>
 </table>
 
