@@ -10,10 +10,10 @@ A personal tool for moving files, text, and links between devices at [tmp.tnitis
 - **Retrieve.** On any device, I open `/` and type the code. It submits on the sixth character with no login needed. Files download, and text or links copy in one click.
 - **Receive.** If I need to pull files off another computer or get files from someone else, I create an empty open drop in `/app` and enter its code or yeet the link to someone. It shows an upload screen instead of a download list, then seals after pressing Done or 15 minutes.
 
-<table>
+<table width="100%">
   <tr>
-    <td width="50%" align="center"><img alt="Add files and a note, choose an expiry, upload, and copy the drop link" src="docs/media/owner.gif" width="320"></td>
-    <td width="50%" align="center"><img alt="Enter the six-character code, copy the note, and download the PDF" src="docs/media/code.gif" width="320"></td>
+    <td width="50%" align="center"><img alt="Add files and a note, choose an expiry, upload, and copy the drop link" src="docs/media/owner.gif" width="100%"></td>
+    <td width="50%" align="center"><img alt="Enter the six-character code, copy the note, and download the PDF" src="docs/media/code.gif" width="100%"></td>
   </tr>
   <tr>
     <td align="center">Send</td>
