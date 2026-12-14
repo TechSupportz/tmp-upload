@@ -12,12 +12,12 @@ A personal tool for moving files, text, and links between devices at [tmp.tnitis
 
 <table width="100%">
   <tr>
-    <td width="50%" align="center"><img alt="Enter the six-character code, copy the note, and download the PDF" src="docs/media/code.gif" width="100%"></td>
     <td width="50%" align="center"><img alt="Add files and a note, choose an expiry, upload, and copy the drop link" src="docs/media/owner.gif" width="100%"></td>
+    <td width="50%" align="center"><img alt="Enter the six-character code, copy the note, and download the PDF" src="docs/media/code.gif" width="100%"></td>
   </tr>
   <tr>
-    <td align="center">Retrieve</td>
     <td align="center">Send</td>
+    <td align="center">Retrieve</td>
   </tr>
 </table>
 
