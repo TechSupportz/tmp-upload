@@ -75,23 +75,18 @@ export function Owner() {
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence initial={false}>
-        {(drops === null || drops.length > 0) && (
-          <ActiveDrops
-            key="active"
-            drops={drops}
-            onShow={(d) => {
-              setResult(d);
-              setResultError("");
-              scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-            }}
-            onDeleted={(id) => {
-              setDrops((d) => d?.filter((x) => x.id !== id) ?? null);
-              if (result?.id === id) setResult(null);
-            }}
-          />
-        )}
-      </AnimatePresence>
+      <ActiveDrops
+        drops={drops}
+        onShow={(d) => {
+          setResult(d);
+          setResultError("");
+          scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+        }}
+        onDeleted={(id) => {
+          setDrops((d) => d?.filter((x) => x.id !== id) ?? null);
+          if (result?.id === id) setResult(null);
+        }}
+      />
     </LayoutGroup>
   );
 }
@@ -214,6 +209,11 @@ function Result({ drop, error, onNew }: { drop: DropView; error: string; onNew: 
   );
 }
 
+/** Fades out only when loading resolved empty (`custom`); otherwise leaves instantly. */
+const SKELETON = {
+  exit: (empty: boolean) => (empty ? FADE_OUT : { opacity: 0, transition: { duration: 0 } }),
+};
+
 function ActiveDrops({
   drops,
   onShow,
@@ -239,10 +239,8 @@ function ActiveDrops({
 
   return (
     // Glides when the panel above swaps height (composer ↔ result) instead of jumping.
-    // Mounts with the skeleton while the list loads; leaves (fades) if it turns out empty.
-    <motion.section layout="position" exit={FADE_OUT} className="mt-14">
+    <motion.section layout="position" className="mt-14">
       <h2 className="mb-2 text-[13px] font-medium text-muted-foreground">Active drops</h2>
-      {drops === null && <SkeletonRows />}
       <ul>
         <AnimatePresence initial={false}>
           {drops?.map((d) => {
@@ -284,6 +282,28 @@ function ActiveDrops({
           })}
         </AnimatePresence>
       </ul>
+      {/* Skeleton → empty note: the skeleton fades out first, then the note fades in. When rows
+          arrive instead, the skeleton goes at once so the rows take its place without a stack-up. */}
+      <AnimatePresence mode="wait" initial={false} custom={drops?.length === 0}>
+        {drops === null ? (
+          <motion.div key="skeleton" variants={SKELETON} exit="exit">
+            <SkeletonRows />
+          </motion.div>
+        ) : (
+          drops.length === 0 && (
+            <motion.p
+              key="empty"
+              // Waits a beat so deleting the last drop collapses its row before the note appears.
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { ...SPRING, delay: 0.12 } }}
+              exit={{ opacity: 0, transition: { duration: 0 } }}
+              className="py-[3px] text-[13.5px] text-muted-foreground lg:text-[14.5px]"
+            >
+              No active drops yet.
+            </motion.p>
+          )
+        )}
+      </AnimatePresence>
       {error && <p className="mt-3 text-[13px] text-destructive">{error}</p>}
     </motion.section>
   );
