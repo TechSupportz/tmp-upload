@@ -4,6 +4,8 @@ import { z } from "zod";
 import { EXPIRY_PRESETS, isInlineSafe, MAX_FILE_BYTES, OPEN_WINDOW_MS } from "../shared/drop";
 import { codeSchema, createDropSchema, textSchema } from "../shared/schema";
 import { requireOwner } from "./access";
+import { mimeFromName, sanitizeFilename } from "./files";
+import { handleMcp } from "./mcp";
 import { isOpen, Store } from "./store";
 
 type App = { Bindings: Env; Variables: { store: Store } };
@@ -13,21 +15,13 @@ const err = (c: Context, status: 400 | 404 | 409 | 413 | 429, error: string) => 
 /** Reads the raw-body file upload headers and enforces the size cap. */
 function fileFromRequest(c: Context) {
   const size = Number(c.req.header("content-length"));
-  const name = decodeURIComponent(c.req.header("x-filename") ?? "") || "file";
-  const type = c.req.header("content-type") || "application/octet-stream";
+  // The app sends a header; `curl -T file …/files/` puts the name in the path.
+  const name = sanitizeFilename(decodeURIComponent(c.req.header("x-filename") ?? "") || (c.req.param("filename") ?? ""));
+  const type = c.req.header("content-type") || mimeFromName(name);
   const body = c.req.raw.body;
   if (!Number.isInteger(size) || size < 0) return { error: "Missing file size" as const };
   if (size > MAX_FILE_BYTES) return { error: "File is over 100 MB" as const };
-  return { file: { name: sanitizeFilename(name), type, size, body: body ?? new Blob([]).stream() } };
-}
-
-function sanitizeFilename(name: string) {
-  const clean = name
-    .replace(/[\u0000-\u001f\u007f/\\]/g, "_")
-    .replace(/^\.+/, "")
-    .trim()
-    .slice(0, 200);
-  return clean || "file";
+  return { file: { name, type, size, body: body ?? new Blob([]).stream() } };
 }
 
 const notFound = (r: { success: boolean }, c: Context) => {
@@ -95,7 +89,7 @@ const publicApi = new Hono<App>()
     if (!isOpen(drop)) return err(c, 409, "This drop is closed");
     return c.json(await store.addText(drop.id, c.req.valid("json").content), 201);
   })
-  .put("/:code/files", codeParam, async (c) => {
+  .put("/:code/files/:filename?", codeParam, async (c) => {
     const store = c.get("store");
     const drop = await store.dropByCode(c.req.valid("param").code);
     if (!drop) return err(c, 404, "No drop with that code");
@@ -123,7 +117,7 @@ const publicApi = new Hono<App>()
 // ---------- owner ----------
 
 const adminApi = new Hono<App>()
-  .use(requireOwner)
+  .use(requireOwner("ACCESS_AUD"))
   .use(async (c, next) => {
     c.header("Cache-Control", "no-store");
     return next();
@@ -178,8 +172,13 @@ app.onError((e, c) => {
 
 export type AppType = typeof app;
 
+// Served at tmp-mcp.tnitish.com, which has its own Access application with managed OAuth.
+const root = new Hono<App>()
+  .all("/mcp", requireOwner("ACCESS_MCP_AUD"), (c) => handleMcp(c.req.raw, c.env))
+  .route("/", app);
+
 export default {
-  fetch: app.fetch,
+  fetch: root.fetch,
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(
       new Store(env.DB, env.BUCKET).purgeExpired().then((n) => console.log(`purged ${n} expired drops`)),

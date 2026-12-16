@@ -6,10 +6,13 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "tmp.tnitish.com", "custom_domain": true }],
+  "routes": [
+    { "pattern": "tmp.tnitish.com", "custom_domain": true },
+    { "pattern": "tmp-mcp.tnitish.com", "custom_domain": true }
+  ],
   "assets": {
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/mcp"]
   },
   "d1_databases": [
     {
@@ -26,7 +29,10 @@
   "triggers": { "crons": ["0 3 * * SUN"] },
   "vars": {
     "ACCESS_TEAM_DOMAIN": "tnitish.cloudflareaccess.com",
-    "ACCESS_AUD": "67939ff7a9e35696ee80e59ec16378e5716f9b78efa4613863a6c85656241dc2"
+    "ACCESS_AUD": "67939ff7a9e35696ee80e59ec16378e5716f9b78efa4613863a6c85656241dc2",
+    // AUD tag of the tmp-mcp Access application.
+    "ACCESS_MCP_AUD": "318746674d37f34dd702dfc67eb874ca35f4b7d98be1007826b7d18dda936077",
+    "PUBLIC_URL": "https://tmp.tnitish.com"
   },
   "observability": { "enabled": true }
 }

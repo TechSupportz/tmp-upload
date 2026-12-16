@@ -9,6 +9,7 @@ A personal tool for moving files, text, and links between devices at [tmp.tnitis
 - **Send.** I open `/app`, drop in files, text, or links, pick an expiry (30 min, 24 h, or 1 week), and upload. It gives me a 6-character code, a direct link, and a QR code. `/app` sits behind Cloudflare Access so only I can upload files.
 - **Retrieve.** On any device, I open `/` and type the code. It submits on the sixth character with no login needed. Files download, and text or links copy in one click.
 - **Receive.** If I need to pull files off another computer or get files from someone else, I create an empty open drop in `/app` and enter its code or yeet the link to someone. It shows an upload screen instead of a download list, then seals after pressing Done or 15 minutes.
+- **MCP.** My agents can create drops too, through a remote MCP server on the same Worker.
 
 <table width="100%">
   <tr>

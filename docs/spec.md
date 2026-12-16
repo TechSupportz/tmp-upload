@@ -23,6 +23,8 @@ Terms in **bold** are defined in [GLOSSARY.md](../GLOSSARY.md). Visual and motio
    3. The drop is sealed.
 4. The code, the QR code and Copy link are shown.
 
+Agents do the same through the MCP server's `create_drop` tool. Text and small text files go in the call. For files on disk, the tool returns an **Open drop** plus `curl` commands to upload each file and seal it.
+
 ### Recipient retrieves
 
 1. Open `/` and type the code (it submits on the 6th character), or open the drop link or scan the QR.
@@ -61,6 +63,7 @@ Terms in **bold** are defined in [GLOSSARY.md](../GLOSSARY.md). Visual and motio
 | `/api/d/:code/items/:itemId` | Public, rate limited | Download one item |
 | `/api/d/:code/items` (`POST`/`PUT`/`DELETE`) | Public while open, rate limited | Add or remove items in an open drop |
 | `/api/d/:code/seal` | Public while open | Done |
+| `tmp-mcp.tnitish.com/mcp` | Cloudflare Access (Managed OAuth) + JWT check in the Worker | MCP server for the Owner's agents |
 | `/app/*` | Cloudflare Access | Owner UI |
 | `/api/admin/*` | Cloudflare Access + JWT check in the Worker | Create, list and delete drops; owner uploads |
 
