@@ -14,7 +14,7 @@ Monochrome, minimal, light and dark. The premium feel comes from a few precise m
 
 ## Tokens
 
-Expressed as shadcn CSS variables.
+Expressed as shadcn CSS variables. `--primary`, `--ring` and `--input` are aliases of the tokens below.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -30,6 +30,10 @@ Expressed as shadcn CSS variables.
 - Radius: 12px for code boxes and the drop zone, 10px for rows and buttons, 7–9px for segmented controls.
 - One colour, red (`--destructive`: `#B9434F` light / `#E8787F` dark, a soft rose), used only for errors: a rejected code, failed uploads, failed deletes and other error messages. Delete buttons themselves stay monochrome.
 - Dark mode is "Graphite": near-black with a faint top highlight (`--edge`) on raised surfaces.
+
+## Components
+
+Buttons, switch, label, toggle group, textarea, progress and skeleton are shadcn/ui (Radix) in `src/client/components/ui`, restyled in place to the tokens and motion here. Add more with `pnpm dlx shadcn@latest add <name>`, then strip the stock rings, shadows and borders. The code input, drop zone and rows are custom.
 
 ## Type
 
@@ -69,7 +73,8 @@ Library: Motion (`motion/react`). Defaults follow `apple-design`. Tokens live in
 | Checking wave | Box opacity 1→0.4→1, 1.1s ease-in-out, repeating, 150ms delay then 90ms stagger; settles to 1 over 0.2s |
 | Wrong-code shake | x keyframes −8, 6, −4, 2, 0 over 0.4s |
 | Sweep | Box fill to ink, 45ms stagger, then the code leaves (opacity and y −10, 0.18s ease-in) |
-| Drop arriving (`rise`) | Header, then the body (open drop: composer and list; sealed: the list as one), y 10→0 with fade, default spring, 60ms apart |
+| Drop arriving (`rise`) | Header, then the body (open drop: composer and list; sealed: the list as one), y 10→0 with fade, default spring, 60ms apart. |
+| Skeleton → content (`Reveal`) | Skeleton waits 200ms, then shows. If it was seen, it cross-fades into the content in place (0.25s ease-out, no movement); if not, the content rises as one block. On desktop the centred drop glides to its new position. Rows never run their own entrance here, only when added later |
 | Back to code entry | The code entry rises in the same way (not on first load) |
 | File landing in composer (`LANDING`) | `{ type: "spring", bounce: 0.15, duration: 0.4 }`, on the entrance only; its removal and layout shifts use the default spring |
 | Row removed | Height and opacity collapse, siblings close the gap via layout |
@@ -81,6 +86,5 @@ Library: Motion (`motion/react`). Defaults follow `apple-design`. Tokens live in
 | Segmented control | Shared indicator `layoutId`, default spring |
 
 - Animate only `transform` and `opacity`, except the one-off height collapse.
-- Mobile sheets (expiry, QR) use shadcn Drawer (Vaul).
 - `prefers-reduced-motion`: all of the above become ≤150ms opacity fades; there is no shake, no sweep stagger and no smooth scroll.
 - `prefers-contrast: more`: stronger borders on rows and boxes.

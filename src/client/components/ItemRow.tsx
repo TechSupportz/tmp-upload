@@ -1,6 +1,9 @@
 import { Download, File, FileAudio, FileText, FileVideo, Image, Link2, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/client/components/ui/button";
+import { Progress } from "@/client/components/ui/progress";
+import { Skeleton } from "@/client/components/ui/skeleton";
 import { downloadUrl } from "@/client/lib/api";
 import { LANDING, SPRING } from "@/client/lib/motion";
 import { cn, formatBytes, isUrl } from "@/client/lib/utils";
@@ -26,6 +29,12 @@ export function KindIcon({ mime, text }: { mime?: string | null; text?: string |
     </div>
   );
 }
+
+// Row geometry, shared with SkeletonRows.
+const ROW = "-mx-2.5 flex items-center gap-3 px-2.5 py-[11px] [&+&]:shadow-[inset_0_1px_0_var(--border)]";
+const ROW_BODY = "min-w-0 flex-1 text-[14.5px] lg:text-[15.5px]";
+const ROW_SUB = "mt-px text-[12.5px] text-muted-foreground lg:text-[13.5px]";
+const ROW_ACTIONS = "flex shrink-0 items-center gap-0.5";
 
 /** A hairline-separated row. Animates in, collapses out (siblings close the gap via layout). */
 export function Row({
@@ -53,45 +62,33 @@ export function Row({
       animate={{ opacity: 1, y: 0, scale: 1, transition: landing ? LANDING : SPRING }}
       exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
       transition={SPRING}
-      className="group relative -mx-2.5 flex items-center gap-3 overflow-hidden rounded-md px-2.5 py-[11px] transition-colors hover:bg-accent [&+&]:shadow-[inset_0_1px_0_var(--border)] [&:hover+&]:shadow-none hover:shadow-none"
+      className={cn(ROW, "group relative overflow-hidden rounded-md transition-colors hover:bg-accent hover:shadow-none [&:hover+&]:shadow-none")}
     >
       {lead}
-      <div className="min-w-0 flex-1 text-[14.5px] lg:text-[15.5px]">
+      <div className={ROW_BODY}>
         <div className={typeof title === "string" ? "truncate" : "min-w-0"} title={typeof title === "string" ? title : undefined}>
           {title}
         </div>
-        {sub && <div className="mt-px text-[12.5px] text-muted-foreground lg:text-[13.5px]">{sub}</div>}
+        {sub && <div className={ROW_SUB}>{sub}</div>}
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
+      <div className={ROW_ACTIONS}>{actions}</div>
       {progress !== undefined && (
         <motion.div
-          className="absolute right-2.5 bottom-0 left-2.5 h-0.5 overflow-hidden rounded-full bg-border"
+          className="absolute right-2.5 bottom-0 left-2.5"
           animate={{ opacity: progress >= 1 ? 0 : 1 }}
           transition={{ delay: progress >= 1 ? 0.2 : 0 }}
         >
-          <div className="h-full origin-left bg-foreground transition-transform duration-200 ease-linear" style={{ transform: `scaleX(${progress})` }} />
+          <Progress value={progress * 100} aria-label="Upload progress" />
         </motion.div>
       )}
     </motion.li>
   );
 }
 
-export function IconButton({ label, onClick, children }: { label: string; onClick?: () => void; children: ReactNode }) {
-  return (
-    <button
-      aria-label={label}
-      onClick={onClick}
-      className="press grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
-    >
-      {children}
-    </button>
-  );
-}
-
 export const RemoveButton = ({ onClick }: { onClick: () => void }) => (
-  <IconButton label="Remove" onClick={onClick}>
+  <Button variant="ghost" size="icon" aria-label="Remove" onClick={onClick}>
     <X className="size-4" strokeWidth={1.5} />
-  </IconButton>
+  </Button>
 );
 
 /** A stored item, as a recipient sees it. */
@@ -127,14 +124,11 @@ export function ItemRow({ code, item, onRemove }: { code: string; item: ItemView
       sub={formatBytes(item.size)}
       actions={
         <>
-          <a
-            href={downloadUrl(code, item.id)}
-            download={name}
-            aria-label={`Download ${name}`}
-            className="press grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <Download className="size-4" strokeWidth={1.5} />
-          </a>
+          <Button asChild variant="ghost" size="icon">
+            <a href={downloadUrl(code, item.id)} download={name} aria-label={`Download ${name}`}>
+              <Download className="size-4" strokeWidth={1.5} />
+            </a>
+          </Button>
           {onRemove && <RemoveButton onClick={onRemove} />}
         </>
       }
@@ -177,9 +171,9 @@ function TextRow({ item, onRemove }: { item: ItemView; onRemove?: () => void }) 
         link ? (
           "Link"
         ) : long ? (
-          <button onClick={() => setOpen(!open)} aria-expanded={open} className="hover:text-foreground">
+          <Button variant="link" size="inline" onClick={() => setOpen(!open)} aria-expanded={open}>
             {open ? "Show less" : "Show all"}
-          </button>
+          </Button>
         ) : (
           "Text"
         )
@@ -195,30 +189,37 @@ function TextRow({ item, onRemove }: { item: ItemView; onRemove?: () => void }) 
 }
 
 /**
- * Placeholder rows shaped like `Row`, shown while a list loads. Fades in after a short delay so
- * fast loads never flash it; the bars breathe (opacity only) to say the list is still coming.
+ * Placeholder rows built on the same classes and line boxes as `Row`, so they can't drift apart.
+ * The bars breathe (opacity only) to say the list is still coming.
  */
-export function SkeletonRows({ count = 3 }: { count?: number }) {
+export function SkeletonRows({ count, actions, subWidth }: { count: number; /** Icon buttons per row. */ actions: number; subWidth: string }) {
   return (
-    <motion.ul
-      aria-busy="true"
-      aria-label="Loading"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ ...SPRING, delay: 0.2 }}
-    >
-      {Array.from({ length: count }, (_, i) => (
-        <li
-          key={i}
-          className="-mx-2.5 flex items-center gap-3 px-2.5 py-[11px] [&+&]:shadow-[inset_0_1px_0_var(--border)]"
-        >
-          <div className="skeleton size-[38px] shrink-0 rounded-md" style={{ animationDelay: `${i * 120}ms` }} />
-          <div className="flex-1 py-[3px]">
-            <div className="skeleton h-3 rounded-full" style={{ width: `${[58, 42, 50][i % 3]}%`, animationDelay: `${i * 120}ms` }} />
-            <div className="skeleton mt-2 h-2.5 w-24 rounded-full" style={{ animationDelay: `${i * 120}ms` }} />
-          </div>
-        </li>
-      ))}
-    </motion.ul>
+    <ul>
+      {Array.from({ length: count }, (_, i) => {
+        const style = { animationDelay: `${i * 120}ms` };
+        return (
+          <li key={i} className={ROW}>
+            <Skeleton className="size-[38px] shrink-0 shadow-[var(--edge)]" style={style} />
+            <div className={ROW_BODY}>
+              <div className="flex h-[1lh] items-center">
+                <Skeleton className="h-[0.8em] rounded-full" style={{ ...style, width: `${[58, 42, 50][i % 3]}%` }} />
+              </div>
+              <div className={ROW_SUB}>
+                <div className="flex h-[1lh] items-center">
+                  <Skeleton className="h-[0.8em] rounded-full" style={{ ...style, width: subWidth }} />
+                </div>
+              </div>
+            </div>
+            <div className={ROW_ACTIONS}>
+              {Array.from({ length: actions }, (_, a) => (
+                <div key={a} className="grid size-8 place-items-center">
+                  <Skeleton className="size-4 rounded-[5px]" style={style} />
+                </div>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

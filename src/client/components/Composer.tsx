@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_TEXT_BYTES, utf8Bytes } from "@/shared/drop";
+import { Button } from "@/client/components/ui/button";
+import { Textarea } from "@/client/components/ui/textarea";
 import { cn } from "@/client/lib/utils";
 
 /**
@@ -114,7 +116,7 @@ export function Composer({
           setDraft("");
         }}
       >
-        <textarea
+        <Textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -127,15 +129,11 @@ export function Composer({
           rows={1}
           aria-label="Text or a link"
           placeholder="Text or a link"
-          className="field-sizing-content max-h-40 min-h-9 flex-1 resize-none rounded-md bg-secondary px-3 py-2 text-base outline-none sm:text-[14px] placeholder:text-faint focus:shadow-[inset_0_0_0_1.5px_var(--foreground)]"
+          className="max-h-40 flex-1"
         />
-        <button
-          type="submit"
-          disabled={!draft.trim()}
-          className="press h-9 rounded-md bg-secondary px-3.5 text-[13.5px] disabled:opacity-35"
-        >
+        <Button type="submit" variant="secondary" size="sm" disabled={!draft.trim()}>
           Add
-        </button>
+        </Button>
       </form>
     </div>
   );

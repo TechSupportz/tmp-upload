@@ -19,6 +19,13 @@
   /* Faint top highlight on raised surfaces in dark mode; nothing in light. */
   --edge: 0 0 #0000;
   --radius: 10px;
+  /* shadcn roles, all pointing at the tokens above so dark mode and contrast follow. */
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--foreground);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -49,6 +56,12 @@
   --color-accent: var(--accent);
   --color-secondary: var(--secondary);
   --color-destructive: var(--destructive);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --color-brand: var(--brand);
   --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Martian Mono Variable", ui-monospace, monospace;

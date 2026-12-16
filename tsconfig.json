@@ -1,4 +1,6 @@
 {
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.worker.json" }, { "path": "./tsconfig.node.json" }]
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.worker.json" }, { "path": "./tsconfig.node.json" }],
+  // The shadcn CLI resolves its aliases from here; the projects above get theirs from tsconfig.base.json.
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
 }

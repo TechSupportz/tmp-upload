@@ -1,6 +1,7 @@
 import { Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
+import { Button } from "@/client/components/ui/button";
 import { cn } from "@/client/lib/utils";
 
 const icon = {
@@ -29,29 +30,29 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
 
   if (label) {
     return (
-      <button onClick={copy} className={cn("press grid h-9 place-items-center rounded-md bg-secondary px-3.5 text-[13.5px]", className)}>
+      <Button variant="secondary" size="sm" onClick={copy} className={className}>
         {/* Both labels share one grid cell so the button keeps its width. */}
-        <span className={cn("col-start-1 row-start-1", done && "invisible")}>{label}</span>
-        <span className={cn("col-start-1 row-start-1", !done && "invisible")}>Copied</span>
-      </button>
+        <span className="grid place-items-center">
+          <span className={cn("col-start-1 row-start-1", done && "invisible")}>{label}</span>
+          <span className={cn("col-start-1 row-start-1", !done && "invisible")}>Copied</span>
+        </span>
+      </Button>
     );
   }
 
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="icon"
       onClick={copy}
       aria-label={done ? "Copied" : "Copy"}
-      className={cn(
-        "press relative grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground",
-        done && "text-foreground",
-        className,
-      )}
+      className={cn("relative", done && "text-foreground", className)}
     >
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span key={done ? "y" : "n"} {...icon}>
           {done ? <Check className="size-4" strokeWidth={1.8} /> : <Copy className="size-4" strokeWidth={1.5} />}
         </motion.span>
       </AnimatePresence>
-    </button>
+    </Button>
   );
 }

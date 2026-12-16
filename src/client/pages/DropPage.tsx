@@ -1,9 +1,11 @@
 import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Button } from "@/client/components/Button";
+import { Button } from "@/client/components/ui/button";
 import { Composer } from "@/client/components/Composer";
 import { ItemRow, KindIcon, RemoveButton, Row, SkeletonRows } from "@/client/components/ItemRow";
+import { Reveal } from "@/client/components/Reveal";
+import { Skeleton } from "@/client/components/ui/skeleton";
 import { api, ApiError, unwrap } from "@/client/lib/api";
 import { fetchDrop } from "@/client/lib/drops";
 import { rise } from "@/client/lib/motion";
@@ -32,61 +34,55 @@ export function DropPage({ rawCode }: { rawCode: string }) {
       </div>
     );
   }
-  if (!drop) return <DropSkeleton code={code} />;
   // The window closes on the clock too, not only when someone presses Done.
-  return isOpenAt(drop, now) ? <OpenDrop drop={drop} setDrop={setDrop} /> : <SealedDrop drop={drop} />;
+  const open = drop !== null && isOpenAt(drop, now);
+  return (
+    // Desktop centres the drop, so its height moves everything: glide there instead of jumping.
+    <motion.div layout="position">
+      <Header code={code} drop={drop} />
+      <Reveal id={open ? "open" : "sealed"} skeleton={<SkeletonRows count={2} actions={1} subWidth="2.6em" />}>
+        {drop && (open ? <OpenDrop drop={drop} setDrop={setDrop} /> : <SealedDrop drop={drop} />)}
+      </Reveal>
+    </motion.div>
+  );
 }
 
 const isOpenAt = (d: DropView, now: number) => d.openUntil !== null && d.openUntil > now;
 
-function Header({ drop, children }: { drop: DropView; children?: React.ReactNode }) {
+function Header({ code, drop }: { code: string; drop: DropView | null }) {
   const now = useNow();
   return (
-    <motion.header
-      {...rise()}
-      className="mt-7 mb-4 flex items-baseline justify-between gap-4"
-    >
-      <h1 className="font-mono text-[29px] leading-none font-medium tracking-[0.02em] lg:text-[36px]">{drop.code}</h1>
+    <motion.header {...rise()} className="mt-7 mb-4 flex items-baseline justify-between gap-4">
+      <h1 className="font-mono text-[29px] leading-none font-medium tracking-[0.02em] lg:text-[36px]">{code}</h1>
       <span className="text-[13px] text-muted-foreground lg:text-[14.5px]">
-        {children ?? (isOpenAt(drop, now) ? `Open for uploads · ${minutesLeft(drop.openUntil!, now)}` : timeLeft(drop.expiresAt, now))}
+        <Reveal anchor="right" skeleton={<Skeleton className="inline-block h-[0.8em] w-[5.4em] rounded-full" />}>
+          {drop && (isOpenAt(drop, now) ? `Open for uploads · ${minutesLeft(drop.openUntil!, now)}` : timeLeft(drop.expiresAt, now))}
+        </Reveal>
       </span>
     </motion.header>
   );
 }
 
-/** A direct link is still fetching (the code screen prefetches, so this rarely shows). */
-function DropSkeleton({ code }: { code: string }) {
-  return (
-    <>
-      <header className="mt-7 mb-4 flex items-baseline justify-between gap-4">
-        <h1 className="font-mono text-[29px] leading-none font-medium tracking-[0.02em] lg:text-[36px]">{code}</h1>
-      </header>
-      <SkeletonRows count={2} />
-    </>
-  );
-}
-
 function BackLink() {
   return (
-    <button onClick={() => navigate("/")} className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
+    <Button variant="link" size="inline" onClick={() => navigate("/")} className="mt-6 text-[13px]">
       <ArrowLeft className="size-4" strokeWidth={1.5} />
       Another code
-    </button>
+    </Button>
   );
 }
 
 function SealedDrop({ drop }: { drop: DropView }) {
   return (
     <>
-      <Header drop={drop} />
-      {/* The list rises as one; its rows don't run their own entrance on top. */}
-      <motion.ul {...rise(0.06)}>
+      {/* Reveal brings the list in as one; its rows don't run their own entrance on top. */}
+      <ul>
         <AnimatePresence initial={false}>
           {drop.items.map((it) => (
             <ItemRow key={it.id} code={drop.code} item={it} />
           ))}
         </AnimatePresence>
-      </motion.ul>
+      </ul>
       {drop.items.length === 0 && <p className="text-[14px] text-muted-foreground">This drop is empty.</p>}
       <BackLink />
     </>
@@ -166,34 +162,31 @@ function OpenDrop({ drop, setDrop }: { drop: DropView; setDrop: React.Dispatch<R
   const busy = uploading.some((u) => !u.error);
   return (
     <>
-      <Header drop={drop} />
-      <motion.div {...rise(0.06)}>
-        <Composer onFiles={onFiles} onText={onText} />
-        <ul className="mt-3">
-          <AnimatePresence initial={false}>
-            {drop.items.map((it) => (
-              <ItemRow key={it.id} code={code} item={it} onRemove={() => remove(it.id)} />
-            ))}
-            {uploading.map((u) => (
-              <Row
-                key={u.key}
-                landing
-                lead={<KindIcon mime={u.file.type} />}
-                title={u.file.name}
-                sub={u.error ? <span className="text-destructive">{u.error}</span> : formatBytes(u.file.size)}
-                progress={u.error ? undefined : u.progress}
-                actions={u.error && <RemoveButton onClick={() => setUploading((x) => x.filter((y) => y.key !== u.key))} />}
-              />
-            ))}
-          </AnimatePresence>
-        </ul>
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <p className="text-[13px] text-destructive">{error}</p>
-          <Button onClick={finish} disabled={busy || sealing || drop.items.length === 0}>
-            Done
-          </Button>
-        </div>
-      </motion.div>
+      <Composer onFiles={onFiles} onText={onText} />
+      <ul className="mt-3">
+        <AnimatePresence initial={false}>
+          {drop.items.map((it) => (
+            <ItemRow key={it.id} code={code} item={it} onRemove={() => remove(it.id)} />
+          ))}
+          {uploading.map((u) => (
+            <Row
+              key={u.key}
+              landing
+              lead={<KindIcon mime={u.file.type} />}
+              title={u.file.name}
+              sub={u.error ? <span className="text-destructive">{u.error}</span> : formatBytes(u.file.size)}
+              progress={u.error ? undefined : u.progress}
+              actions={u.error && <RemoveButton onClick={() => setUploading((x) => x.filter((y) => y.key !== u.key))} />}
+            />
+          ))}
+        </AnimatePresence>
+      </ul>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <p className="text-[13px] text-destructive">{error}</p>
+        <Button onClick={finish} disabled={busy || sealing || drop.items.length === 0}>
+          Done
+        </Button>
+      </div>
     </>
   );
 }

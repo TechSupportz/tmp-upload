@@ -1,13 +1,15 @@
 import { QrCode, Trash2 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/client/components/Button";
 import { Composer } from "@/client/components/Composer";
 import { CopyButton } from "@/client/components/CopyButton";
-import { IconButton, KindIcon, RemoveButton, Row, SkeletonRows } from "@/client/components/ItemRow";
+import { KindIcon, RemoveButton, Row, SkeletonRows } from "@/client/components/ItemRow";
 import { Qr } from "@/client/components/Qr";
+import { Reveal } from "@/client/components/Reveal";
 import { Segmented } from "@/client/components/Segmented";
-import { Switch } from "@/client/components/Switch";
+import { Button } from "@/client/components/ui/button";
+import { Label } from "@/client/components/ui/label";
+import { Switch } from "@/client/components/ui/switch";
 import { api, ApiError, dropLink, unwrap } from "@/client/lib/api";
 import { FADE_OUT, SPRING } from "@/client/lib/motion";
 import { useNow } from "@/client/lib/router";
@@ -168,7 +170,10 @@ function NewDrop({ onCreated }: { onCreated: (d: DropView, error: string) => voi
         </AnimatePresence>
       </ul>
       <div className="mt-4">
-        <Switch checked={open} onChange={setOpen} label="Let someone upload to this drop" />
+        <Label className="-my-2 w-fit cursor-pointer py-2 hover:text-foreground">
+          <Switch checked={open} onCheckedChange={setOpen} />
+          Let someone upload to this drop
+        </Label>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -201,18 +206,13 @@ function Result({ drop, error, onNew }: { drop: DropView; error: string; onNew: 
       </div>
       <div className="flex justify-center gap-2">
         <CopyButton text={dropLink(drop.code)} label="Copy link" />
-        <Button variant="ghost" size="sm" onClick={onNew}>
+        <Button variant="secondary" size="sm" onClick={onNew}>
           New drop
         </Button>
       </div>
     </section>
   );
 }
-
-/** Fades out only when loading resolved empty (`custom`); otherwise leaves instantly. */
-const SKELETON = {
-  exit: (empty: boolean) => (empty ? FADE_OUT : { opacity: 0, transition: { duration: 0 } }),
-};
 
 function ActiveDrops({
   drops,
@@ -241,69 +241,68 @@ function ActiveDrops({
     // Glides when the panel above swaps height (composer ↔ result) instead of jumping.
     <motion.section layout="position" className="mt-14">
       <h2 className="mb-2 text-[13px] font-medium text-muted-foreground">Active drops</h2>
-      <ul>
-        <AnimatePresence initial={false}>
-          {drops?.map((d) => {
-            const first = d.items[0];
-            const name = first ? (first.kind === "file" ? first.filename : first.content?.trim().replace(/^https?:\/\//, "")) : "Empty";
-            const open = d.openUntil !== null && d.openUntil > now;
-            return (
-              <Row
-                key={d.id}
-                lead={<KindIcon mime={first?.mimeType} text={first?.kind === "text" ? first.content : undefined} />}
-                title={
-                  <a href={`/d/${d.code}`} className="flex min-w-0 gap-1 hover:underline">
-                    <span className="truncate" title={name ?? undefined}>
-                      {name}
-                    </span>
-                    {d.items.length > 1 && <span className="shrink-0 text-muted-foreground">+{d.items.length - 1} more</span>}
-                  </a>
-                }
-                sub={
-                  <>
-                    <span className="font-mono">{d.code}</span>
-                    {" · "}
-                    {open ? `Open for uploads · ${minutesLeft(d.openUntil!, now)}` : timeLeft(d.expiresAt, now)}
-                  </>
-                }
-                actions={
-                  <>
-                    <IconButton label="Show code and QR" onClick={() => onShow(d)}>
-                      <QrCode className="size-4" strokeWidth={1.5} />
-                    </IconButton>
-                    <CopyButton text={dropLink(d.code)} />
-                    <IconButton label="Delete drop" onClick={() => remove(d.id)}>
-                      <Trash2 className="size-4" strokeWidth={1.5} />
-                    </IconButton>
-                  </>
-                }
-              />
-            );
-          })}
-        </AnimatePresence>
-      </ul>
-      {/* Skeleton → empty note: the skeleton fades out first, then the note fades in. When rows
-          arrive instead, the skeleton goes at once so the rows take its place without a stack-up. */}
-      <AnimatePresence mode="wait" initial={false} custom={drops?.length === 0}>
-        {drops === null ? (
-          <motion.div key="skeleton" variants={SKELETON} exit="exit">
-            <SkeletonRows />
-          </motion.div>
-        ) : (
-          drops.length === 0 && (
-            <motion.p
-              key="empty"
-              // Waits a beat so deleting the last drop collapses its row before the note appears.
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { ...SPRING, delay: 0.12 } }}
-              exit={{ opacity: 0, transition: { duration: 0 } }}
-              className="py-[3px] text-[13.5px] text-muted-foreground lg:text-[14.5px]"
-            >
-              No active drops yet.
-            </motion.p>
-          )
+      {/* Loaded drops come in as one; only a drop added later runs its own row entrance. */}
+      <Reveal skeleton={<SkeletonRows count={3} actions={3} subWidth="10.5em" />}>
+        {drops && (
+          <>
+            <ul>
+              <AnimatePresence initial={false}>
+                {drops.map((d) => {
+                  const first = d.items[0];
+                  const name = first ? (first.kind === "file" ? first.filename : first.content?.trim().replace(/^https?:\/\//, "")) : "Empty";
+                  const open = d.openUntil !== null && d.openUntil > now;
+                  return (
+                    <Row
+                      key={d.id}
+                      lead={<KindIcon mime={first?.mimeType} text={first?.kind === "text" ? first.content : undefined} />}
+                      title={
+                        <a href={`/d/${d.code}`} className="flex min-w-0 gap-1 hover:underline">
+                          <span className="truncate" title={name ?? undefined}>
+                            {name}
+                          </span>
+                          {d.items.length > 1 && <span className="shrink-0 text-muted-foreground">+{d.items.length - 1} more</span>}
+                        </a>
+                      }
+                      sub={
+                        <>
+                          <span className="font-mono leading-none">{d.code}</span>
+                          {" · "}
+                          {open ? `Open for uploads · ${minutesLeft(d.openUntil!, now)}` : timeLeft(d.expiresAt, now)}
+                        </>
+                      }
+                      actions={
+                        <>
+                          <Button variant="ghost" size="icon" aria-label="Show code and QR" onClick={() => onShow(d)}>
+                            <QrCode className="size-4" strokeWidth={1.5} />
+                          </Button>
+                          <CopyButton text={dropLink(d.code)} />
+                          <Button variant="ghost" size="icon" aria-label="Delete drop" onClick={() => remove(d.id)}>
+                            <Trash2 className="size-4" strokeWidth={1.5} />
+                          </Button>
+                        </>
+                      }
+                    />
+                  );
+                })}
+              </AnimatePresence>
+            </ul>
+            <AnimatePresence initial={false}>
+              {drops.length === 0 && (
+                <motion.p
+                  key="empty"
+                  // Waits a beat so deleting the last drop collapses its row before the note appears.
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { ...SPRING, delay: 0.12 } }}
+                  exit={{ opacity: 0, transition: { duration: 0 } }}
+                  className="py-[3px] text-[13.5px] text-muted-foreground lg:text-[14.5px]"
+                >
+                  No active drops yet.
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </>
         )}
-      </AnimatePresence>
+      </Reveal>
       {error && <p className="mt-3 text-[13px] text-destructive">{error}</p>}
     </motion.section>
   );
